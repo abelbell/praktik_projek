@@ -1,6 +1,5 @@
+// lib/models/category_screen.dart
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../../providers/keranjang_provider.dart';
 import '../product/product_list_screen.dart';
 import '../../widgets/custom/custom_bottom_nav.dart';
 

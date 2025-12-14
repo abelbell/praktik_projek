@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../providers/auth_provider.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -8,6 +10,7 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passController = TextEditingController();
 
@@ -20,9 +23,40 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  // ========== FUNGSI LOGIN BARU (KONEK KE API) ==========
+  Future<void> _handleLogin() async {
+    if (_formKey.currentState!.validate()) {
+      final authProvider = Provider.of<AuthProvider>(context, listen: false);
+
+      final success = await authProvider.login(
+        email: _emailController.text.trim(),
+        password: _passController.text,
+      );
+
+      if (success && mounted) {
+        // Login berhasil, navigate ke home
+        Navigator.pushReplacementNamed(context, '/home');
+      } else if (mounted) {
+        // Login gagal, tampilkan error
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(authProvider.errorMessage ?? 'Login failed'),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+      }
+    }
+  }
+  // ========================================================
+
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.of(context).size.height;
+    final authProvider = Provider.of<AuthProvider>(context); // ← TAMBAHKAN INI
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -50,161 +84,247 @@ class _LoginScreenState extends State<LoginScreen> {
                   borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
                 ),
                 padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Sign In To Your Account',
-                      style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'TomatoGrotesk',
-                        color: Colors.black87,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Welcome Back. You\'ve Been Missed!',
-                      style: TextStyle(
-                        color: Colors.black54,
-                        fontSize: 15,
-                        fontFamily: 'TomatoGrotesk',
-                      ),
-                    ),
-                    const SizedBox(height: 28),
-
-                    // EMAIL FIELD
-                    _buildLabel('Email Address', isRequired: true),
-                    const SizedBox(height: 8),
-                    _buildTextField(_emailController, hint: ''),
-                    const SizedBox(height: 16),
-
-                    // PASSWORD FIELD
-                    _buildLabel('Password', isRequired: true),
-                    const SizedBox(height: 8),
-                    _buildTextField(_passController, hint: '', isPassword: true),
-                    const SizedBox(height: 10),
-
-                    // Forgot Password
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: () =>
-                            Navigator.pushNamed(context, '/forgot'),
-                        child: const Text(
-                          'Forgot Password?',
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontFamily: 'TomatoGrotesk',
-                            fontSize: 14,
-                          ),
+                child: Form( // ← TAMBAHKAN Form
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Sign In To Your Account',
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'TomatoGrotesk',
+                          color: Colors.black87,
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 20),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Welcome Back. You\'ve Been Missed!',
+                        style: TextStyle(
+                          color: Colors.black54,
+                          fontSize: 15,
+                          fontFamily: 'TomatoGrotesk',
+                        ),
+                      ),
+                      const SizedBox(height: 28),
 
-                    // SIGN IN BUTTON
-                    SizedBox(
-                      width: double.infinity,
-                      height: 56,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.pushReplacementNamed(context, '/home');
+                      // EMAIL FIELD
+                      _buildLabel('Email Address', isRequired: true),
+                      const SizedBox(height: 8),
+                      _buildTextField(
+                        _emailController,
+                        hint: 'Enter your email',
+                        keyboardType: TextInputType.emailAddress,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter your email';
+                          }
+                          if (!value.contains('@')) {
+                            return 'Please enter a valid email';
+                          }
+                          return null;
                         },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: creamColor,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                        ),
-                        child: const Text(
-                          'Sign In',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black,
-                            fontFamily: 'TomatoGrotesk',
-                          ),
-                        ),
                       ),
-                    ),
-                    const SizedBox(height: 24),
+                      const SizedBox(height: 16),
 
-                    // OR CONTINUE WITH
-                    Row(
-                      children: [
-                        Expanded(child: Divider(color: Colors.grey.shade800)),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Text(
-                            'Or Continue With',
+                      // PASSWORD FIELD
+                      _buildLabel('Password', isRequired: true),
+                      const SizedBox(height: 8),
+                      _buildTextField(
+                        _passController,
+                        hint: 'Enter your password',
+                        isPassword: true,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter your password';
+                          }
+                          if (value.length < 6) {
+                            return 'Password must be at least 6 characters';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 10),
+
+                      // Forgot Password
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () =>
+                              Navigator.pushNamed(context, '/forgot'),
+                          child: const Text(
+                            'Forgot Password?',
                             style: TextStyle(
-                              color: Colors.grey.shade800,
+                              color: Colors.black,
+                              fontFamily: 'TomatoGrotesk',
                               fontSize: 14,
-                              fontFamily: 'TomatoGrotesk',
                             ),
-                          ),
-                        ),
-                        Expanded(child: Divider(color: Colors.grey.shade800)),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-
-                    // GOOGLE & APPLE BUTTONS
-                    Column(
-                      children: [
-                        _socialButton(
-                          icon: Image.asset(
-                            'assets/images/google.png',
-                            height: 20,
-                            width: 20,
-                            errorBuilder: (_, __, ___) =>
-                                const Icon(Icons.g_mobiledata, size: 20),
-                          ),
-                          text: 'Sign In With Google',
-                        ),
-                        const SizedBox(height: 12),
-                        _socialButton(
-                          icon: const Icon(Icons.apple,
-                              color: Colors.black, size: 26),
-                          text: 'Sign In With Apple',
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-
-                    // CREATE ACCOUNT
-                    Center(
-                      child: TextButton(
-                        onPressed: () =>
-                            Navigator.pushNamed(context, '/register'),
-                        child: RichText(
-                          text: TextSpan(
-                            style: const TextStyle(
-                              color: Colors.black87,
-                              fontSize: 15,
-                              fontFamily: 'TomatoGrotesk',
-                            ),
-                            children: [
-                              const TextSpan(text: 'Not a member? '),
-                              TextSpan(
-                                text: 'Create an account',
-                                style: TextStyle(
-                                  color: creamColor,
-                                  fontWeight: FontWeight.w600,
-                                  decoration: TextDecoration.underline,
-                                ),
-                              ),
-                            ],
                           ),
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 20),
 
-                    // JARAK BAWAH SEDIKIT (rapat ke bawah)
-                    SizedBox(height: MediaQuery.of(context).padding.bottom + 4),
-                  ],
+                      // SIGN IN BUTTON (UPDATED DENGAN LOADING)
+                      SizedBox(
+                        width: double.infinity,
+                        height: 56,
+                        child: ElevatedButton(
+                          onPressed: authProvider.isLoading ? null : _handleLogin, // ← UPDATE
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: creamColor,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                          ),
+                          child: authProvider.isLoading // ← TAMBAHKAN LOADING
+                              ? const SizedBox(
+                                  height: 24,
+                                  width: 24,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                    color: Colors.black,
+                                  ),
+                                )
+                              : const Text(
+                                  'Sign In',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.black,
+                                    fontFamily: 'TomatoGrotesk',
+                                  ),
+                                ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+
+                      // OR CONTINUE WITH
+                      Row(
+                        children: [
+                          Expanded(child: Divider(color: Colors.grey.shade800)),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Text(
+                              'Or Continue With',
+                              style: TextStyle(
+                                color: Colors.grey.shade800,
+                                fontSize: 14,
+                                fontFamily: 'TomatoGrotesk',
+                              ),
+                            ),
+                          ),
+                          Expanded(child: Divider(color: Colors.grey.shade800)),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+
+                      // GOOGLE & APPLE BUTTONS
+                      Column(
+                        children: [
+                          _socialButton(
+                            icon: Image.asset(
+                              'assets/images/google.png',
+                              height: 20,
+                              width: 20,
+                              errorBuilder: (_, __, ___) =>
+                                  const Icon(Icons.g_mobiledata, size: 20),
+                            ),
+                            text: 'Sign In With Google',
+                          ),
+                          const SizedBox(height: 12),
+                          _socialButton(
+                            icon: const Icon(Icons.apple,
+                                color: Colors.black, size: 26),
+                            text: 'Sign In With Apple',
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+
+                      // CREATE ACCOUNT
+                      Center(
+                        child: TextButton(
+                          onPressed: () =>
+                              Navigator.pushNamed(context, '/register'),
+                          child: RichText(
+                            text: const TextSpan(
+                              style: TextStyle(
+                                color: Colors.black87,
+                                fontSize: 15,
+                                fontFamily: 'TomatoGrotesk',
+                              ),
+                              children: [
+                                TextSpan(text: 'Not a member? '),
+                                TextSpan(
+                                  text: 'Create an account',
+                                  style: TextStyle(
+                                    color: creamColor,
+                                    fontWeight: FontWeight.w600,
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      // ========== INFO DEMO ACCOUNT (OPSIONAL) ==========
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.blue.shade50,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.blue.shade200),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(Icons.info_outline, 
+                                  size: 18, 
+                                  color: Colors.blue.shade700
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'Demo Account:',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontFamily: 'TomatoGrotesk',
+                                    color: Colors.blue.shade900,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Email: admin@lensmart.com',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontFamily: 'TomatoGrotesk',
+                                color: Colors.blue.shade800,
+                              ),
+                            ),
+                            Text(
+                              'Password: password123',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontFamily: 'TomatoGrotesk',
+                                color: Colors.blue.shade800,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // ==================================================
+
+                      SizedBox(height: MediaQuery.of(context).padding.bottom + 4),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -238,14 +358,21 @@ class _LoginScreenState extends State<LoginScreen> {
     TextEditingController controller, {
     required String hint,
     bool isPassword = false,
+    TextInputType keyboardType = TextInputType.text,
+    String? Function(String?)? validator, // ← TAMBAHKAN VALIDATOR
   }) {
-    return TextField(
+    return TextFormField( // ← GANTI TextField JADI TextFormField
       controller: controller,
       obscureText: isPassword,
+      keyboardType: keyboardType,
+      validator: validator, // ← TAMBAHKAN INI
       style: const TextStyle(fontFamily: 'TomatoGrotesk'),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: TextStyle(color: Colors.grey.shade400, fontFamily: 'TomatoGrotesk'),
+        hintStyle: TextStyle(
+          color: Colors.grey.shade400,
+          fontFamily: 'TomatoGrotesk',
+        ),
         filled: true,
         fillColor: Colors.grey.shade50,
         border: OutlineInputBorder(
@@ -259,7 +386,15 @@ class _LoginScreenState extends State<LoginScreen> {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide:
-              const BorderSide(color: _LoginScreenState.creamColor, width: 1.5),
+              const BorderSide(color: creamColor, width: 1.5),
+        ),
+        errorBorder: OutlineInputBorder( // ← TAMBAHKAN ERROR BORDER
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: Colors.red, width: 1.5),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: Colors.red, width: 2),
         ),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 20, vertical: 18),

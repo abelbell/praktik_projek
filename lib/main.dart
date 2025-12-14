@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 // Providers
 import 'providers/keranjang_provider.dart';
 import 'providers/theme_provider.dart';
-import 'screens/wishlist/wishlist_page.dart';
-import 'screens/cart/cart_page.dart';
+import 'providers/auth_provider.dart';
+import 'providers/product_provider.dart';
 
 // Screens
+import 'screens/wishlist/wishlist_page.dart';
+import 'screens/cart/cart_page.dart';
 import 'screens/load/load_screen.dart';
 import 'screens/splash/splash_screen.dart';
 import 'screens/onboarding/onboarding_screen.dart';
@@ -15,13 +18,10 @@ import 'screens/auth/register_screen.dart';
 import 'screens/auth/forgot_password_screen.dart';
 import 'screens/home/home_page.dart';
 import 'screens/category/category_screen.dart';
-import 'screens/wishlist/wishlist_page.dart';
-import 'screens/cart/cart_page.dart';
 import 'screens/orders/orders_page.dart';
 import 'screens/profile/profile_page.dart';
 import 'screens/notifications/notifications_page.dart';
 import 'screens/product/product_detail_screen.dart';
-
 
 void main() {
   runApp(
@@ -29,6 +29,8 @@ void main() {
       providers: [
         ChangeNotifierProvider(create: (_) => KeranjangProvider()),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider(create: (_) => ProductProvider()),
       ],
       child: const MyApp(),
     ),
@@ -48,8 +50,11 @@ class MyApp extends StatelessWidget {
       theme: ThemeProvider.lightTheme,
       darkTheme: ThemeProvider.darkTheme,
       themeMode: themeProvider.themeMode,
-      // halaman awal aplikasi
-      home: const LoadScreen(),
+      home: Consumer<AuthProvider>(
+        builder: (context, authProvider, child) {
+          return authProvider.isLoggedIn ? const HomePage() : const LoadScreen();
+        },
+      ),
       routes: {
         '/splash': (context) => const SplashScreen(),
         '/onboarding': (context) => const OnboardingScreen(),
@@ -65,12 +70,15 @@ class MyApp extends StatelessWidget {
         '/notifications': (context) => const NotificationsPage(),
       },
       onGenerateRoute: (settings) {
-        // Handle route untuk product detail dengan arguments
         if (settings.name == '/product-detail') {
           final args = settings.arguments as Map<String, dynamic>?;
-          if (args != null) {
+          if (args != null && args.containsKey('product')) {
             return MaterialPageRoute(
-              builder: (context) => ProductDetailScreen(product: args),
+              builder: (context) => ProductDetailScreen(product: args['product']),
+            );
+          } else {
+            return MaterialPageRoute(
+              builder: (context) => const HomePage(),
             );
           }
         }

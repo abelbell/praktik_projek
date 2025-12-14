@@ -1,3 +1,4 @@
+// lib/models/profile_page.dart
 import 'package:flutter/material.dart';
 import '../orders/orders_page.dart';
 import '../../widgets/custom/custom_bottom_nav.dart';
@@ -44,7 +45,7 @@ class _ProfilePageState extends State<ProfilePage> {
         page = const EditProfilePage();
         break;
       case 'Saved Cards & Wallet':
-        page = SavedCardsPage();
+        page = const SavedCardsPage();
         break;
       case 'Saved Addresses':
         page = const SavedAddressesPage();
@@ -56,7 +57,7 @@ class _ProfilePageState extends State<ProfilePage> {
         page = const NotificationsPage();
         break;
       case 'Reviews':
-        page = ReviewsPage(product: {
+        page = const ReviewsPage(product: {
           'name': 'Silver Purple Full Rim Cat Eye',
           'price': 1100,
           'image': 'assets/images/product2.png',
@@ -72,17 +73,11 @@ class _ProfilePageState extends State<ProfilePage> {
         return;
     }
 
-    if (page != null) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => page!),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Menu belum tersedia: $feature")),
-      );
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => page!),
+    );
     }
-  }
 
   // === Bottom Sheet untuk pilih bahasa ===
   void _showLanguageSelector(BuildContext context) {
@@ -205,7 +200,6 @@ class _ProfilePageState extends State<ProfilePage> {
                       backgroundImage: const AssetImage('assets/images/verify.png'),
                       backgroundColor: isDark ? Colors.grey[800] : Colors.grey[200],
                       onBackgroundImageError: (_, __) {},
-                      child: const Icon(Icons.person, size: 32),
                     ),
                   ),
                   const SizedBox(width: 12),

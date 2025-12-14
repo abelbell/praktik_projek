@@ -1,13 +1,14 @@
+// lib/models/orders_page.dart
 import 'package:flutter/material.dart';
 
 class OrdersPage extends StatefulWidget {
   const OrdersPage({Key? key}) : super(key: key);
 
   @override
-  _OrdersPageState createState() => _OrdersPageState();
+  OrdersPageState createState() => OrdersPageState();
 }
 
-class _OrdersPageState extends State<OrdersPage> {
+class OrdersPageState extends State<OrdersPage> {
   bool isOngoingSelected = true;
 
   @override
@@ -207,12 +208,12 @@ class _OrdersPageState extends State<OrdersPage> {
                   ),
                   
                   // Price and Rating
-                  Padding(
-                    padding: const EdgeInsets.all(12.0),
+                  const Padding(
+                    padding: EdgeInsets.all(12.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        const Text(
+                        Text(
                           '\$1100',
                           style: TextStyle(
                             fontFamily: 'TomatoGrotesk',
@@ -221,9 +222,9 @@ class _OrdersPageState extends State<OrdersPage> {
                             fontSize: 16.0,
                           ),
                         ),
-                        const SizedBox(height: 8.0),
+                        SizedBox(height: 8.0),
                         Row(
-                          children: const [
+                          children: [
                             Icon(
                               Icons.star,
                               color: Color(0xFFFFA500),

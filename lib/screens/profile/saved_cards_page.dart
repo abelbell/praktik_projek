@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 class SavedCardsPage extends StatefulWidget {
-  // 🔥 const dihapus biar gak error di ProfilePage
-  SavedCardsPage({Key? key}) : super(key: key);
+  const SavedCardsPage({Key? key}) : super(key: key);
 
   @override
   State<SavedCardsPage> createState() => _SavedCardsPageState();

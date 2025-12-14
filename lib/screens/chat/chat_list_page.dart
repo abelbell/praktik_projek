@@ -1,10 +1,6 @@
 // lib/screens/chat/chat_list_page.dart
 import 'package:flutter/material.dart';
 
-// ========================================
-// CHAT DETAIL PAGE
-// ========================================
-
 class ChatDetailPage extends StatelessWidget {
   final String name;
   final String avatar;
@@ -110,10 +106,10 @@ class ChatDetailPage extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
+            const Icon(
               Icons.chat_bubble_outline,
               size: 80,
-              color: const Color(0xFFFFA726),
+              color: Color(0xFFFFA726),
             ),
             const SizedBox(height: 16),
             Text(

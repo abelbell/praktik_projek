@@ -12,7 +12,6 @@ import 'widgets/filter_content.dart';
 // Komponen global
 import '../../widgets/custom/app_drawer.dart';
 import '../../widgets/custom/custom_bottom_nav.dart';
-import '../../screens/notifications/notifications_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({Key? key}) : super(key: key);
@@ -43,7 +42,12 @@ class _HomePageState extends State<HomePage> {
             CategoryChips(
               categories: categories,
               selected: _selectedCategory,
-              onSelected: (cat) => setState(() => _selectedCategory = cat),
+              onSelected: (cat) {
+                // Update selected category locally
+                setState(() => _selectedCategory = cat);
+                // Navigate to Category screen; pass the selected category as argument
+                Navigator.pushNamed(context, '/category', arguments: {'category': cat});
+              },
             ),
             const SizedBox(height: 20),
             const ProductGrid(),

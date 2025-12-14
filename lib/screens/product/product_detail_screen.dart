@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:badges/badges.dart' as badges;
 import '../../providers/keranjang_provider.dart';
-import 'package:eyewear_shop/screens/profile/track_order_page.dart' hide ReviewsPage;
+import '../../providers/product_provider.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final Map<String, dynamic> product;
@@ -26,7 +26,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     const Color(0xFF2196F3),
     const Color(0xFF8B4513),
     const Color(0xFF757575),
-    const Color(0xFF9C27B0),
+    // removed purple per request
     const Color(0xFF4CAF50),
     const Color(0xFF66BB6A),
   ];
@@ -37,14 +37,56 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     // Gunakan gambar yang dikirim lewat arguments jika tersedia,
     // fallback ke aset yang sudah ada di proyek.
     final argImage = widget.product['image'] as String?;
-    final fallback1 = 'assets/images/product1.png';
-    final fallback2 = 'assets/images/product5.png';
-    final fallback3 = 'assets/images/product9.png';
+    const fallback1 = 'assets/images/product1.png';
+    const fallback2 = 'assets/images/product5.png';
+    const fallback3 = 'assets/images/product9.png';
     _productImages = [
       if (argImage != null && argImage.isNotEmpty) argImage else fallback1,
       fallback2,
       fallback3,
     ];
+  }
+
+  void _confirmDelete(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Hapus Produk'),
+          content: const Text('Apakah Anda yakin ingin menghapus produk ini?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Batal'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                _deleteProduct();
+              },
+              child: const Text('Hapus', style: TextStyle(color: Colors.red)),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _deleteProduct() async {
+    final productProvider = Provider.of<ProductProvider>(context, listen: false);
+    final productId = widget.product['id'] as int;
+
+    try {
+      await productProvider.deleteProduct(productId);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Produk berhasil dihapus')),
+      );
+      Navigator.of(context).pop(); // Kembali ke halaman sebelumnya
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal menghapus produk: $e')),
+      );
+    }
   }
 
   @override
@@ -67,6 +109,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         elevation: 0,
         centerTitle: true,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.delete, color: Colors.red),
+            onPressed: () => _confirmDelete(context),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: badges.Badge(
@@ -92,10 +138,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           children: [
             // Main Image
             Container(
-              height: 350,
+              height: 340,
               width: double.infinity,
-              color: const Color(0xFFF8F8F8),
-              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 30),
+              color: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
               alignment: Alignment.center,
               child: Image.asset(
                 _productImages[_selectedImageIndex],
@@ -105,38 +151,43 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               ),
             ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
 
-            // Thumbnails
+            // Thumbnails (centered)
             Container(
-              height: 90,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: ListView.builder(
+              height: 56,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                itemCount: _productImages.length,
-                itemBuilder: (ctx, i) {
-                  final isSelected = i == _selectedImageIndex;
-                  return GestureDetector(
-                    onTap: () => setState(() => _selectedImageIndex = i),
-                    child: Container(
-                      margin: const EdgeInsets.only(right: 12),
-                      width: 70,
-                      height: 70,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF8F8F8),
-                        border: Border.all(
-                          color: isSelected ? Colors.orange : Colors.grey.shade300,
-                          width: isSelected ? 2 : 1,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(_productImages.length, (i) {
+                    final isSelected = i == _selectedImageIndex;
+                    return GestureDetector(
+                      onTap: () => setState(() => _selectedImageIndex = i),
+                      child: Container(
+                        margin: EdgeInsets.only(right: i == _productImages.length - 1 ? 0 : 10),
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          border: Border.all(
+                            color: isSelected ? const Color(0xFFF4A261) : const Color(0xFFECECEC),
+                            width: isSelected ? 2 : 1,
+                          ),
+                          borderRadius: BorderRadius.circular(6),
+                          boxShadow: const [
+                            BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 1)),
+                          ],
                         ),
-                        borderRadius: BorderRadius.circular(8),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: Image.asset(_productImages[i], fit: BoxFit.cover),
+                        ),
                       ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Image.asset(_productImages[i], fit: BoxFit.cover),
-                      ),
-                    ),
-                  );
-                },
+                    );
+                  }),
+                ),
               ),
             ),
 
@@ -309,34 +360,58 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       height: 1.5,
                     ),
                   ),
-                  const SizedBox(height: 100),
+                  const SizedBox(height: 80),
                 ],
               ),
             ),
           ],
         ),
       ),
-      bottomSheet: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: const BoxDecoration(color: Colors.white, boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 8)]),
-        child: ElevatedButton(
-          onPressed: () {
-            context.read<KeranjangProvider>().tambah();
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Added to cart!')));
-            Navigator.pushNamed(context, '/cart');
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFFDD096),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-            minimumSize: const Size.fromHeight(52),
-          ),
-          child: const Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.shopping_cart, color: Colors.black),
-              SizedBox(width: 8),
-              Text('Add To Cart', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
-            ],
+      // Bottom action: safe area so the button won't be cut off by system UI
+      bottomSheet: SafeArea(
+        bottom: true,
+        child: SizedBox(
+          height: 84,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final double outerWidth = constraints.maxWidth; // full width white background
+              final double innerButtonWidth = outerWidth - 32; // button slightly smaller than white box
+              return Container(
+                width: outerWidth,
+                height: 64,
+                // White rectangular background (straight edges, no rounding)
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 8)],
+                ),
+                child: Center(
+                  child: SizedBox(
+                    width: innerButtonWidth,
+                    height: 56,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        context.read<KeranjangProvider>().tambah();
+                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Added to cart!')));
+                        Navigator.pushNamed(context, '/cart');
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFFDD096),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+                        minimumSize: const Size.fromHeight(56),
+                      ),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.shopping_cart, color: Colors.black),
+                          SizedBox(width: 8),
+                          Text('Add To Cart', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 16)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ),

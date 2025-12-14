@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../models/product.dart';
+import '../../../models/product_model.dart';
 
 class ProductCard extends StatelessWidget {
   final Product product;
@@ -24,12 +24,14 @@ class ProductCard extends StatelessWidget {
                 height: 150,
                 decoration: BoxDecoration(
                   color: Colors.grey[50],
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(16)),
                 ),
                 child: ClipRRect(
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(16)),
                   child: Image.asset(
-                    product.image,
+                    product.imageUrl ?? 'assets/images/placeholder.png',
                     width: double.infinity,
                     height: 150,
                     fit: BoxFit.cover,
@@ -49,7 +51,7 @@ class ProductCard extends StatelessWidget {
                   ),
                 ),
               ),
-              // Remove/Delete button
+              // Tombol Hapus
               Positioned(
                 top: 8,
                 right: 8,
@@ -77,13 +79,14 @@ class ProductCard extends StatelessWidget {
                   ),
                 ),
               ),
-              // POWERED badge
+              // Lencana POWERED
               if (product.isPowered)
                 Positioned(
                   top: 8,
                   left: 8,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: Colors.blue[100],
                       borderRadius: BorderRadius.circular(6),

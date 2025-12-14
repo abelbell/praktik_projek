@@ -1,8 +1,7 @@
 // lib/screens/wishlist/wishlist_page.dart
 import 'package:flutter/material.dart';
-import '../cart/cart_page.dart'; // BENAR: path relatif
-import '../../models/product.dart'; // Import model
-import '../../widgets/custom/lens_chip.dart';
+// BENAR: path relatif
+import '../../models/product_model.dart'; // Import model
 import '../../widgets/custom/custom_bottom_nav.dart';
 
 class WishlistPage extends StatefulWidget {
@@ -13,82 +12,129 @@ class WishlistPage extends StatefulWidget {
 }
 
 class _WishlistPageState extends State<WishlistPage> {
-  int _currentIndex = 1;
   String selectedCategory = 'All';
 
   // PERBAIKAN: TAMBAH `category` DI SETIAP Product()
   List<Product> products = [
     Product(
-      id: '1',
+      id: 1,
+      userId: 1,
       name: 'Silver Purple Full Rim Cat Eye',
-      price: 1100,
+      description: 'Description',
+      brand: 'Brand',
+      price: 1100.0,
+      category: 'Women',
       imageUrl: 'assets/images/product1.png',
+      stock: 10,
+      isFeatured: false,
+      createdAt: DateTime.now(),
       rating: 4.8,
       isPowered: false,
-      category: 'Women', // TAMBAH: untuk filter
     ),
     Product(
-      id: '2',
+      id: 2,
+      userId: 1,
       name: 'Silver Purple Full Rim Cat Eye',
-      price: 1100,
+      description: 'Description',
+      brand: 'Brand',
+      price: 1100.0,
+      category: 'Women',
       imageUrl: 'assets/images/product2.png',
+      stock: 10,
+      isFeatured: false,
+      createdAt: DateTime.now(),
       rating: 4.8,
       isPowered: false,
-      category: 'Women', // TAMBAH: untuk filter
     ),
     Product(
-      id: '3',
+      id: 3,
+      userId: 1,
       name: 'Silver Purple Full Rim Cat Eye',
-      price: 1100,
+      description: 'Description',
+      brand: 'Brand',
+      price: 1100.0,
+      category: 'Women',
       imageUrl: 'assets/images/product3.png',
+      stock: 10,
+      isFeatured: false,
+      createdAt: DateTime.now(),
       rating: 4.8,
       isPowered: true,
-      category: 'Women', // TAMBAH: untuk filter
     ),
     Product(
-      id: '4',
+      id: 4,
+      userId: 1,
       name: 'Silver Purple Full Rim Cat Eye',
-      price: 1100,
+      description: 'Description',
+      brand: 'Brand',
+      price: 1100.0,
+      category: 'Men',
       imageUrl: 'assets/images/product4.png',
+      stock: 10,
+      isFeatured: false,
+      createdAt: DateTime.now(),
       rating: 4.8,
       isPowered: true,
-      category: 'Men', // TAMBAH: untuk filter
     ),
     Product(
-      id: '5',
+      id: 5,
+      userId: 1,
       name: 'Silver Purple Full Rim Cat Eye',
-      price: 1100,
+      description: 'Description',
+      brand: 'Brand',
+      price: 1100.0,
+      category: 'Unisex',
       imageUrl: 'assets/images/product6.png',
+      stock: 10,
+      isFeatured: false,
+      createdAt: DateTime.now(),
       rating: 4.8,
       isPowered: false,
-      category: 'Unisex', // TAMBAH: untuk filter
     ),
     Product(
-      id: '6',
+      id: 6,
+      userId: 1,
       name: 'Silver Purple Full Rim Cat Eye',
-      price: 1100,
+      description: 'Description',
+      brand: 'Brand',
+      price: 1100.0,
+      category: 'Child',
       imageUrl: 'assets/images/product7.png',
+      stock: 10,
+      isFeatured: false,
+      createdAt: DateTime.now(),
       rating: 4.8,
       isPowered: true,
-      category: 'Child', // TAMBAH: untuk filter
     ),
     Product(
-      id: '7',
+      id: 7,
+      userId: 1,
       name: 'Silver Purple Full Rim Cat Eye',
-      price: 1100,
+      description: 'Description',
+      brand: 'Brand',
+      price: 1100.0,
+      category: 'Child',
       imageUrl: 'assets/images/product8.png',
+      stock: 10,
+      isFeatured: false,
+      createdAt: DateTime.now(),
       rating: 4.8,
       isPowered: false,
-      category: 'Dress', // TAMBAH: untuk filter
     ),
     Product(
-      id: '8',
+      id: 8,
+      userId: 1,
       name: 'Silver Purple Full Rim Cat Eye',
-      price: 1100,
+      description: 'Description',
+      brand: 'Brand',
+      price: 1100.0,
+      category: 'Women',
       imageUrl: 'assets/images/product9.png',
+      stock: 10,
+      isFeatured: false,
+      createdAt: DateTime.now(),
       rating: 4.8,
       isPowered: false,
-      category: 'Women', // TAMBAH: untuk filter
     ),
   ];
 
@@ -106,8 +152,8 @@ class _WishlistPageState extends State<WishlistPage> {
     );
   }
 
-  int get totalPrice {
-    return products.fold(0, (sum, p) => sum + p.price);
+  double get totalPrice {
+    return products.fold(0.0, (sum, p) => sum + p.price);
   }
 
   @override
@@ -213,17 +259,35 @@ class _WishlistPageState extends State<WishlistPage> {
       bottomNavigationBar: CustomBottomNav(
         currentIndex: 1,
         onTap: (index) {
-          setState(() => _currentIndex = index);
+          // Navigate to other pages if needed
         },
       ),
     );
   }
 
-  Widget _chip(String label) => LensChip(
-        label: label,
-        selected: selectedCategory == label,
-        onTap: () => setState(() => selectedCategory = label),
-      );
+  Widget _chip(String label) {
+    final isSelected = selectedCategory == label;
+    return GestureDetector(
+      onTap: () => setState(() => selectedCategory = label),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFFFFD794) : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: isSelected ? const Color(0xFFFFD794) : Colors.grey.shade300),
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(
+            fontFamily: 'TomatoGrotesk',
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Colors.black,
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _buildProductCard(Product product, int index) {
     return GestureDetector(
@@ -236,7 +300,7 @@ class _WishlistPageState extends State<WishlistPage> {
             'id': product.id,
             'name': product.name,
             'price': product.price,
-            'image': product.imageUrl,
+            'image': product.imageUrl ?? '',
             'rating': product.rating,
             'category': product.category,
           },
@@ -265,7 +329,7 @@ class _WishlistPageState extends State<WishlistPage> {
                     borderRadius: BorderRadius.circular(12),
                     child: Center(
                       child: Image.asset(
-                        product.imageUrl,
+                        product.imageUrl!,
                         fit: BoxFit.contain,
                         width: double.infinity,
                         errorBuilder: (_, __, ___) => Icon(Icons.image_not_supported, color: Colors.grey[400], size: 50),

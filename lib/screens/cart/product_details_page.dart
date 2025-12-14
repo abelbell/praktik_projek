@@ -1,13 +1,9 @@
 // lib/screens/cart/product_details_page.dart
 import 'package:flutter/material.dart';
-import '../../models/product.dart';
+import '../../models/product_model.dart';
 import 'delivery_address_page.dart';
 import 'cart_page.dart';
 
-// HAPUS INI:
-// import '../widgets/badge_count.dart';
-
-// PINDAHKAN BadgeCount KE SINI
 class BadgeCount extends StatelessWidget {
   final int count;
   const BadgeCount({Key? key, required this.count}) : super(key: key);
@@ -81,7 +77,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                     color: Colors.grey[50],
                     child: Center(
                       child: Image.asset(
-                        widget.product.imageUrl,
+                        widget.product.imageUrl ?? 'assets/images/placeholder.png',
                         fit: BoxFit.contain,
                         errorBuilder: (_, __, ___) => const Icon(Icons.image_not_supported, size: 100),
                       ),
@@ -116,7 +112,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
 
                   const SizedBox(height: 16),
 
-                  // 🔵 Detail Produk
+                  // Detail Produk
                   Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: Column(
@@ -204,7 +200,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
             ),
           ),
 
-          // 🛒 Tombol Add to Cart
+          // Tombol Add to Cart
           Container(
             padding: const EdgeInsets.all(16),
             child: SizedBox(
